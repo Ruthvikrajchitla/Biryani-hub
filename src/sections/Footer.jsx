@@ -25,7 +25,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative bg-[#0A0A08] pt-16 pb-28 md:py-24 overflow-hidden border-t border-white/5">
+    <footer className="relative bg-[#0A0A08] pt-10 pb-24 md:py-24 overflow-hidden border-t border-white/5">
       {/* Soft Animated Background Glow */}
       <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[400px] h-[400px] rounded-full bg-[#D4AF37]/[0.025] blur-[100px] animate-pulse duration-3000 pointer-events-none" />
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-[#D4AF37]/[0.02] blur-[120px] pointer-events-none" />
@@ -58,12 +58,12 @@ export default function Footer() {
       </div>
 
       {/* Final CTA Container */}
-      <div className="max-w-5xl mx-auto px-6 text-center mb-24 relative z-10">
+      <div className="max-w-5xl mx-auto px-4 md:px-6 text-center mb-12 md:mb-24 relative z-10">
         <motion.span
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="text-xs uppercase tracking-[0.4em] text-[#D4AF37] font-semibold font-sans block mb-4"
+          className="text-[10px] md:text-xs uppercase tracking-[0.3em] md:tracking-[0.4em] text-[#D4AF37] font-semibold font-sans block mb-2 md:mb-4"
         >
           Reserve Your Table
         </motion.span>
@@ -73,7 +73,7 @@ export default function Footer() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="text-4xl md:text-6xl font-serif text-[#F9F8F6] tracking-wide mb-6 max-w-3xl mx-auto leading-tight"
+          className="text-2xl sm:text-3xl md:text-6xl font-serif text-[#F9F8F6] tracking-wide mb-4 md:mb-6 max-w-3xl mx-auto leading-tight"
         >
           Your Next Favourite Biryani Experience Awaits
         </motion.h2>
@@ -83,7 +83,7 @@ export default function Footer() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.15 }}
-          className="text-sm md:text-base text-[#E6DFD5]/70 max-w-xl mx-auto leading-relaxed mb-10 font-sans font-light"
+          className="text-xs md:text-base text-[#E6DFD5]/70 max-w-xl mx-auto leading-relaxed mb-6 md:mb-10 font-sans font-light"
         >
           Whether you're dining with family, celebrating with friends, or ordering from home, Biryani Hub brings authentic Nizami flavor to every table.
         </motion.p>
@@ -100,33 +100,33 @@ export default function Footer() {
             href="https://wa.me/919999999999?text=Hello%20Biryani%20Hub%2C%20I%20would%20like%20to%20order%20some%20biryani."
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto flex items-center justify-center space-x-2.5 bg-gold-gradient text-[#0A0A08] px-8 py-3.5 rounded-full text-sm uppercase tracking-widest font-bold shadow-md hover:shadow-[0_0_25px_rgba(212,175,55,0.45)] transition-all duration-300 transform hover:scale-105 active:scale-98"
+            className="w-full sm:w-auto flex items-center justify-center space-x-2.5 bg-gold-gradient text-[#0A0A08] px-6 py-2.5 md:px-8 md:py-3.5 rounded-full text-xs md:text-sm uppercase tracking-widest font-bold shadow-md hover:shadow-[0_0_25px_rgba(212,175,55,0.45)] transition-all duration-300 transform hover:scale-105 active:scale-98"
           >
-            <MessageCircle className="w-4.5 h-4.5" />
+            <MessageCircle className="w-4 h-4 md:w-4.5 md:h-4.5" />
             <span>Order WhatsApp</span>
           </a>
 
           <a
             href="tel:+919999999999"
-            className="w-full sm:w-auto flex items-center justify-center space-x-2.5 bg-white/[0.02] border border-white/10 hover:border-white/20 text-[#E6DFD5] px-8 py-3.5 rounded-full text-sm uppercase tracking-widest font-semibold transition-all duration-300 hover:bg-white/[0.04] transform hover:scale-105 active:scale-98"
+            className="w-full sm:w-auto flex items-center justify-center space-x-2.5 bg-white/[0.02] border border-white/10 hover:border-white/20 text-[#E6DFD5] px-6 py-2.5 md:px-8 md:py-3.5 rounded-full text-xs md:text-sm uppercase tracking-widest font-semibold transition-all duration-300 hover:bg-white/[0.04] transform hover:scale-105 active:scale-98"
           >
-            <Phone className="w-4 h-4" />
+            <Phone className="w-3.5 h-3.5 md:w-4 md:h-4" />
             <span>Call Now</span>
           </a>
 
           <button
             onClick={() => scrollToSection('#location')}
-            className="w-full sm:w-auto flex items-center justify-center space-x-2.5 bg-transparent border border-[#D4AF37]/30 hover:border-[#D4AF37] text-[#D4AF37] px-8 py-3.5 rounded-full text-sm uppercase tracking-widest font-semibold transition-all duration-300 cursor-pointer transform hover:scale-105 active:scale-98 shadow-sm hover:shadow-[0_0_15px_rgba(212,175,55,0.15)]"
+            className="w-full sm:w-auto flex items-center justify-center space-x-2.5 bg-transparent border border-[#D4AF37]/30 hover:border-[#D4AF37] text-[#D4AF37] px-6 py-2.5 md:px-8 md:py-3.5 rounded-full text-xs md:text-sm uppercase tracking-widest font-semibold transition-all duration-300 cursor-pointer transform hover:scale-105 active:scale-98 shadow-sm hover:shadow-[0_0_15px_rgba(212,175,55,0.15)]"
           >
-            <Calendar className="w-4 h-4" />
+            <Calendar className="w-3.5 h-3.5 md:w-4 md:h-4" />
             <span>Book Table</span>
           </button>
         </motion.div>
       </div>
 
       {/* Footer Info Columns */}
-      <div className="max-w-7xl mx-auto px-6 border-t border-white/5 pt-16 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 pb-16">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 border-t border-white/5 pt-10 md:pt-16 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 pb-10 md:pb-16">
           
           {/* Logo & Social Column */}
           <div className="md:col-span-5 text-center md:text-left">

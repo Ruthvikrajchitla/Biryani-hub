@@ -52,31 +52,31 @@ function CountUp({ value }) {
 export default function TrustStrip() {
   const stats = [
     {
-      icon: <Star className="w-5 h-5 text-[#D4AF37] fill-[#D4AF37]" />,
+      icon: <Star className="w-4 h-4 md:w-5 h-5 text-[#D4AF37] fill-[#D4AF37]" />,
       value: "4.8 Rating",
       label: "Google & Customer Reviews"
     },
     {
-      icon: <Award className="w-5 h-5 text-[#D4AF37]" />,
+      icon: <Award className="w-4 h-4 md:w-5 h-5 text-[#D4AF37]" />,
       value: "5000+ Orders",
       label: "Served in Tada"
     },
     {
-      icon: <Users className="w-5 h-5 text-[#D4AF37]" />,
+      icon: <Users className="w-4 h-4 md:w-5 h-5 text-[#D4AF37]" />,
       value: "1000+ Customers",
       label: "Happy & Returning Diners"
     },
     {
-      icon: <Truck className="w-5 h-5 text-[#D4AF37]" />,
+      icon: <Truck className="w-4 h-4 md:w-5 h-5 text-[#D4AF37]" />,
       value: "Fast Delivery",
       label: "Serving Tada & Sri City"
     }
   ];
 
   return (
-    <section id="trust" className="relative z-20 py-10 bg-[#0F0F0D] border-y border-[#D4AF37]/10">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+    <section id="trust" className="relative z-20 py-6 md:py-10 bg-[#0F0F0D] border-y border-[#D4AF37]/10">
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
           {stats.map((stat, idx) => (
             <motion.div
               key={idx}
@@ -89,17 +89,17 @@ export default function TrustStrip() {
                 borderColor: "rgba(212, 175, 55, 0.35)",
                 boxShadow: "0 0 20px rgba(212, 175, 55, 0.05)"
               }}
-              className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 p-5 md:p-6 rounded-2xl bg-white/[0.01] border border-white/[0.03] lg:bg-transparent lg:border-transparent lg:p-4 justify-center lg:justify-start transition-all duration-300 cursor-default"
+              className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3 md:gap-4 p-3.5 md:p-6 rounded-xl md:rounded-2xl bg-white/[0.01] border border-white/[0.03] lg:bg-transparent lg:border-transparent lg:p-4 justify-center lg:justify-start transition-all duration-300 cursor-default"
             >
-              <div className="flex-shrink-0 p-3 bg-white/[0.02] border border-white/5 rounded-full group-hover:bg-[#D4AF37]/5 transition-colors duration-300">
+              <div className="flex-shrink-0 p-2 md:p-3 bg-white/[0.02] border border-white/5 rounded-full group-hover:bg-[#D4AF37]/5 transition-colors duration-300">
                 {stat.icon}
               </div>
               <div className="flex flex-col justify-center">
-                <div className="text-lg md:text-xl font-semibold text-[#F9F8F6] tracking-wide font-sans">
+                <div className="text-sm sm:text-lg md:text-xl font-semibold text-[#F9F8F6] tracking-wide font-sans">
                   {/* Count Up Animation applied to value */}
                   <CountUp value={stat.value} />
                 </div>
-                <div className="text-[10px] md:text-xs text-[#E6DFD5]/60 tracking-widest font-light uppercase font-sans mt-0.5">
+                <div className="text-[9px] sm:text-[10px] md:text-xs text-[#E6DFD5]/60 tracking-widest font-light uppercase font-sans mt-1 md:mt-0.5">
                   {stat.label}
                 </div>
               </div>

@@ -31,15 +31,15 @@ export default function Navbar() {
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-      isScrolled ? 'glass-nav py-4 shadow-lg' : 'bg-transparent py-6'
+      isScrolled ? 'glass-nav py-3 md:py-4 shadow-lg' : 'bg-transparent py-4 md:py-6'
     }`}>
       <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
         {/* Brand Logo */}
         <a href="#" className="flex flex-col group">
-          <span className="text-2xl font-semibold tracking-[0.15em] text-[#F9F8F6] font-serif group-hover:text-[#D4AF37] transition-colors duration-300">
+          <span className="text-xl md:text-2xl font-semibold tracking-[0.15em] text-[#F9F8F6] font-serif group-hover:text-[#D4AF37] transition-colors duration-300">
             BIRYANI HUB
           </span>
-          <span className="text-[10px] tracking-[0.3em] text-[#D4AF37] -mt-1 font-sans font-medium uppercase">
+          <span className="text-[8px] md:text-[10px] tracking-[0.25em] md:tracking-[0.3em] text-[#D4AF37] -mt-1 font-sans font-medium uppercase">
             by food fusion
           </span>
         </a>
@@ -89,7 +89,10 @@ export default function Navbar() {
       {/* Mobile Drawer Overlay */}
       <div className={`md:hidden fixed inset-0 bg-[#0A0A08]/98 backdrop-blur-lg z-40 transition-transform duration-500 flex flex-col justify-center items-center space-y-8 px-6 ${
         isOpen ? 'translate-x-0' : 'translate-x-full'
-      }`} style={{ top: '68px', height: 'calc(100vh - 68px)' }}>
+      }`} style={{ 
+        top: isScrolled ? '56px' : '64px', 
+        height: isScrolled ? 'calc(100vh - 56px)' : 'calc(100vh - 64px)' 
+      }}>
         {navLinks.map((link) => (
           <button
             key={link.name}

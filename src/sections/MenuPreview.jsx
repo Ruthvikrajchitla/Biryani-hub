@@ -174,31 +174,31 @@ export default function MenuPreview() {
   };
 
   return (
-    <section id="menu" className="py-16 md:py-24 bg-[#121210] relative overflow-hidden">
+    <section id="menu" className="py-10 md:py-24 bg-[#121210] relative overflow-hidden">
       <div className="absolute top-[30%] left-[-15%] w-[450px] h-[450px] rounded-full bg-[#D4AF37]/2 blur-[100px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
         {/* Header */}
-        <div className="text-center mb-16">
-          <span className="text-sm tracking-[0.3em] text-[#D4AF37] font-semibold uppercase font-sans">
+        <div className="text-center mb-8 md:mb-16">
+          <span className="text-xs md:text-sm tracking-[0.2em] md:tracking-[0.3em] text-[#D4AF37] font-semibold uppercase font-sans">
             Culinary Menu
           </span>
-          <h2 className="text-4xl md:text-5xl font-serif text-[#F9F8F6] tracking-wide mt-3">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-serif text-[#F9F8F6] tracking-wide mt-2">
             Explore Our Signature Dishes
           </h2>
-          <p className="text-sm text-[#E6DFD5]/60 max-w-xl mx-auto mt-4 font-sans font-light">
+          <p className="text-xs md:text-sm text-[#E6DFD5]/60 max-w-xl mx-auto mt-2 font-sans font-light">
             Indulge in our carefully curated menu, featuring authentic Hyderabadi classics, rich starters, and homemade desserts.
           </p>
-          <div className="w-16 h-[1.5px] bg-[#D4AF37] mx-auto mt-5" />
+          <div className="w-16 h-[1.5px] bg-[#D4AF37] mx-auto mt-3 md:mt-5" />
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex overflow-x-auto pb-4 mb-16 justify-start lg:justify-center border-b border-white/5 no-scrollbar space-x-2 md:space-x-4">
+        <div className="flex overflow-x-auto pb-2 md:pb-4 mb-8 md:mb-16 justify-start lg:justify-center border-b border-white/5 no-scrollbar space-x-2 md:space-x-4">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveTab(cat)}
-              className={`text-xs md:text-sm tracking-widest uppercase py-3 px-4 md:px-6 whitespace-nowrap transition-all duration-300 font-sans cursor-pointer ${
+              className={`text-[10px] sm:text-xs md:text-sm tracking-widest uppercase py-2 md:py-3 px-3 md:px-6 whitespace-nowrap transition-all duration-300 font-sans cursor-pointer ${
                 activeTab === cat
                   ? 'text-[#D4AF37] border-b-2 border-[#D4AF37] font-semibold'
                   : 'text-[#E6DFD5]/60 hover:text-[#E6DFD5]'
@@ -218,15 +218,15 @@ export default function MenuPreview() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.35, ease: "easeInOut" }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-8"
             >
               {menuItems[activeTab].map((item) => (
                 <div
                   key={item.name}
-                  className="glass-card rounded-2xl overflow-hidden border border-white/5 flex flex-col sm:flex-row hover:border-[#D4AF37]/35 transition-all duration-500 hover:shadow-[0_15px_35px_rgba(0,0,0,0.4)] group"
+                  className="glass-card rounded-xl sm:rounded-2xl overflow-hidden border border-white/5 flex flex-col sm:flex-row hover:border-[#D4AF37]/35 transition-all duration-500 hover:shadow-[0_15px_35px_rgba(0,0,0,0.4)] group"
                 >
                   {/* Image panel (Increased from 40% to 45%) */}
-                  <div className="w-full sm:w-[45%] h-52 sm:h-auto relative overflow-hidden flex-shrink-0">
+                  <div className="w-full sm:w-[45%] h-44 sm:h-auto relative overflow-hidden flex-shrink-0">
                     <img
                       src={item.image}
                       alt={item.name}
@@ -236,7 +236,7 @@ export default function MenuPreview() {
                     
                     {/* Badge Overlay */}
                     {item.badge && (
-                      <div className="absolute top-4 left-4 bg-gold-gradient text-[#0A0A08] text-[9px] tracking-widest uppercase font-bold py-1 px-3 rounded-full flex items-center space-x-1 shadow-md border border-[#D4AF37]/20">
+                      <div className="absolute top-4 left-4 bg-gold-gradient text-[#0A0A08] text-[8px] md:text-[9px] tracking-widest uppercase font-bold py-0.5 md:py-1 px-2.5 md:px-3 rounded-full flex items-center space-x-1 shadow-md border border-[#D4AF37]/20">
                         <Sparkles className="w-2.5 h-2.5" />
                         <span>{item.badge}</span>
                       </div>
@@ -255,18 +255,18 @@ export default function MenuPreview() {
                   </div>
 
                   {/* Content Panel */}
-                  <div className="flex-1 p-6 md:p-7 flex flex-col justify-between text-left">
+                  <div className="flex-1 p-4 sm:p-6 md:p-7 flex flex-col justify-between text-left">
                     <div>
                       {/* Dish Title & Price (Stronger hierarchy) */}
-                      <div className="flex justify-between items-start mb-3 gap-2">
-                        <h3 className="text-xl md:text-2xl font-serif text-[#F9F8F6] tracking-wide font-semibold group-hover:text-[#D4AF37] transition-colors duration-300 leading-snug">
+                      <div className="flex justify-between items-start mb-2 md:mb-3 gap-2">
+                        <h3 className="text-base sm:text-lg md:text-2xl font-serif text-[#F9F8F6] tracking-wide font-semibold group-hover:text-[#D4AF37] transition-colors duration-300 leading-snug">
                           {item.name}
                         </h3>
-                        <span className="text-lg md:text-xl font-sans font-bold text-[#D4AF37] whitespace-nowrap pt-0.5">
+                        <span className="text-sm sm:text-base md:text-xl font-sans font-bold text-[#D4AF37] whitespace-nowrap pt-0.5">
                           {item.price}
                         </span>
                       </div>
-                      <p className="text-sm text-[#E6DFD5]/75 font-sans font-light leading-relaxed mb-6">
+                      <p className="text-xs sm:text-sm text-[#E6DFD5]/75 font-sans font-light leading-relaxed mb-4 md:mb-6">
                         {item.description}
                       </p>
                     </div>
@@ -276,7 +276,7 @@ export default function MenuPreview() {
                       href={getWhatsAppLink(item.name, item.price)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full sm:w-auto self-start flex items-center justify-center space-x-2 text-xs uppercase tracking-widest border border-[#D4AF37]/35 hover:border-[#D4AF37] text-[#D4AF37] hover:bg-gold-gradient hover:text-[#0A0A08] py-2.5 px-5 rounded-full transition-all duration-300 font-semibold shadow-sm hover:shadow-[0_0_15px_rgba(212,175,55,0.2)]"
+                      className="w-full sm:w-auto self-start flex items-center justify-center space-x-2 text-[10px] md:text-xs uppercase tracking-widest border border-[#D4AF37]/35 hover:border-[#D4AF37] text-[#D4AF37] hover:bg-gold-gradient hover:text-[#0A0A08] py-2 px-4 md:py-2.5 md:px-5 rounded-full transition-all duration-300 font-semibold shadow-sm hover:shadow-[0_0_15px_rgba(212,175,55,0.2)]"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span>Order on WhatsApp</span>

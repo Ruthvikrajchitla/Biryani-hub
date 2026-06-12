@@ -40,26 +40,26 @@ export default function ArtOfBiryani() {
   ];
 
   return (
-    <section id="process" className="py-16 md:py-24 bg-[#0A0A08] relative overflow-hidden">
+    <section id="process" className="py-10 md:py-24 bg-[#0A0A08] relative overflow-hidden">
       {/* Decorative Blur Backgrounds */}
       <div className="absolute top-[10%] right-[-10%] w-[400px] h-[400px] rounded-full bg-[#D4AF37]/2 blur-[100px] pointer-events-none" />
       <div className="absolute bottom-[20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-[#D4AF37]/2 blur-[120px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6 relative">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 relative">
         
         {/* Central Vertical Connector Line (Desktop) */}
         <div className="absolute top-[280px] bottom-[100px] left-1/2 -translate-x-1/2 w-[1.5px] border-l border-dashed border-[#D4AF37]/20 hidden lg:block pointer-events-none" />
         
         {/* Left Vertical Connector Line (Mobile) */}
-        <div className="absolute top-[220px] bottom-[80px] left-10 w-[1.5px] border-l border-dashed border-[#D4AF37]/15 lg:hidden pointer-events-none" />
+        <div className="absolute top-[220px] bottom-[80px] left-6 w-[1.5px] border-l border-dashed border-[#D4AF37]/15 lg:hidden pointer-events-none" />
 
         {/* Section Header */}
-        <div className="text-center mb-16 md:mb-24">
+        <div className="text-center mb-10 md:mb-24">
           <motion.span
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-sm tracking-[0.3em] text-[#D4AF37] font-semibold uppercase font-sans"
+            className="text-xs md:text-sm tracking-[0.2em] md:tracking-[0.3em] text-[#D4AF37] font-semibold uppercase font-sans"
           >
             The Culinary Journey
           </motion.span>
@@ -68,7 +68,7 @@ export default function ArtOfBiryani() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="text-4xl md:text-6xl font-serif text-[#F9F8F6] tracking-wide mt-4"
+            className="text-2xl sm:text-3xl md:text-6xl font-serif text-[#F9F8F6] tracking-wide mt-2"
           >
             The Art of Authentic Dum Cooking
           </motion.h2>
@@ -77,18 +77,18 @@ export default function ArtOfBiryani() {
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="w-24 h-[1.5px] bg-[#D4AF37] mx-auto mt-6 origin-center"
+            className="w-24 h-[1.5px] bg-[#D4AF37] mx-auto mt-4 md:mt-6 origin-center"
           />
         </div>
 
         {/* Timeline Blocks */}
-        <div className="space-y-20 md:space-y-32">
+        <div className="space-y-12 md:space-y-32">
           {steps.map((step, idx) => {
             const isEven = idx % 2 === 0;
             return (
               <div 
                 key={step.number} 
-                className={`flex flex-col lg:flex-row items-stretch gap-8 lg:gap-20 relative ${
+                className={`flex flex-col lg:flex-row items-stretch gap-4 lg:gap-20 relative ${
                   isEven ? '' : 'lg:flex-row-reverse'
                 }`}
               >
@@ -111,7 +111,7 @@ export default function ArtOfBiryani() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-75" />
                   </div>
                   {/* Decorative Frame */}
-                  <div className={`absolute -inset-3 border border-[#D4AF37]/10 rounded-2xl pointer-events-none -z-10 group-hover:border-[#D4AF37]/30 transition-all duration-500 transform ${
+                  <div className={`absolute -inset-2 md:-inset-3 border border-[#D4AF37]/10 rounded-xl md:rounded-2xl pointer-events-none -z-10 group-hover:border-[#D4AF37]/30 transition-all duration-500 transform ${
                     isEven ? 'translate-x-1 translate-y-1' : '-translate-x-1 translate-y-1'
                   }`} />
                 </motion.div>
@@ -135,27 +135,27 @@ export default function ArtOfBiryani() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.8, delay: 0.15 }}
-                  className="flex-1 text-left flex flex-col justify-center pl-14 lg:pl-0"
+                  className="flex-1 text-left flex flex-col justify-center pl-10 lg:pl-0"
                 >
                   {/* Mobile Left Pin (aligns with left connector) */}
-                  <div className="absolute left-7 top-[15px] z-10 lg:hidden flex items-center justify-center pointer-events-none">
-                    <div className="w-7 h-7 rounded-full bg-[#121210] border border-[#D4AF37]/35 text-[#D4AF37] font-serif text-xs font-bold flex items-center justify-center shadow-lg">
+                  <div className="absolute left-3 top-[6px] z-10 lg:hidden flex items-center justify-center pointer-events-none">
+                    <div className="w-6 h-6 rounded-full bg-[#121210] border border-[#D4AF37]/35 text-[#D4AF37] font-serif text-[10px] font-bold flex items-center justify-center shadow-lg">
                       {step.number}
                     </div>
                   </div>
 
                   {/* Tagline */}
-                  <span className="text-xs tracking-[0.25em] text-[#D4AF37] uppercase font-semibold font-sans">
+                  <span className="text-[10px] md:text-xs tracking-[0.2em] md:tracking-[0.25em] text-[#D4AF37] uppercase font-semibold font-sans">
                     {step.tagline}
                   </span>
                   
                   {/* Step Title */}
-                  <h3 className="text-3xl md:text-4xl font-serif text-[#F9F8F6] tracking-wide mt-2 mb-4">
+                  <h3 className="text-xl md:text-4xl font-serif text-[#F9F8F6] tracking-wide mt-1 mb-2">
                     {step.title}
                   </h3>
                   
                   {/* Step Description */}
-                  <p className="text-base text-[#E6DFD5]/75 font-sans font-light leading-relaxed tracking-wide">
+                  <p className="text-xs md:text-base text-[#E6DFD5]/75 font-sans font-light leading-relaxed tracking-wide">
                     {step.description}
                   </p>
                 </motion.div>

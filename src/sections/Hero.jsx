@@ -131,10 +131,10 @@ export default function Hero() {
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="flex items-center space-x-3 mb-6"
+          className="flex items-center space-x-3 mb-4 md:mb-6"
         >
           <div className="h-[1px] w-8 bg-[#D4AF37]/40" />
-          <span className="text-xs md:text-sm tracking-[0.45em] uppercase text-[#D4AF37] font-semibold font-sans">
+          <span className="text-xs md:text-sm tracking-[0.3em] md:tracking-[0.45em] uppercase text-[#D4AF37] font-semibold font-sans">
             A Premium Culinary Landmark
           </span>
           <div className="h-[1px] w-8 bg-[#D4AF37]/40" />
@@ -145,7 +145,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.15 }}
-          className="text-5xl md:text-8xl font-serif text-[#F9F8F6] tracking-wide leading-tight mb-6"
+          className="text-3xl sm:text-5xl md:text-8xl font-serif text-[#F9F8F6] tracking-wide leading-tight mb-4 md:mb-6"
         >
           The Art of <br />
           <span className="text-gold-gradient italic font-light">Authentic Dum</span> Biryani
@@ -156,7 +156,7 @@ export default function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 0.5 }}
-          className="text-base md:text-xl text-[#E6DFD5]/80 max-w-2xl font-light tracking-wide leading-relaxed mb-10 font-sans"
+          className="text-xs sm:text-base md:text-xl text-[#E6DFD5]/80 max-w-2xl font-light tracking-wide leading-relaxed mb-6 md:mb-10 font-sans"
         >
           Savor the legendary flavors of Hyderabad crafted with hand-ground spices and time-honored slow-cooking traditions, served right here in Tada.
         </motion.p>
@@ -170,7 +170,7 @@ export default function Hero() {
         >
           <button
             onClick={() => scrollToSection('#menu')}
-            className="flex items-center justify-center space-x-2 bg-transparent text-[#D4AF37] border-2 border-[#D4AF37]/80 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0A0A08] px-8 py-3.5 rounded-full text-sm uppercase tracking-widest font-semibold font-sans transition-all duration-300 transform hover:scale-105 active:scale-98 cursor-pointer shadow-[0_0_15px_rgba(212,175,55,0.03)] hover:shadow-[0_0_25px_rgba(212,175,55,0.2)]"
+            className="flex items-center justify-center space-x-2 bg-transparent text-[#D4AF37] border-2 border-[#D4AF37]/80 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0A0A08] px-6 py-2.5 md:px-8 md:py-3.5 rounded-full text-xs md:text-sm uppercase tracking-widest font-semibold font-sans transition-all duration-300 transform hover:scale-105 active:scale-98 cursor-pointer shadow-[0_0_15px_rgba(212,175,55,0.03)] hover:shadow-[0_0_25px_rgba(212,175,55,0.2)]"
           >
             <UtensilsCrossed className="w-4 h-4" />
             <span>View Menu</span>
@@ -180,7 +180,7 @@ export default function Hero() {
             href="https://wa.me/919999999999?text=Hello%20Biryani%20Hub%2C%20I%20would%20like%20to%20place%20an%20order."
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center space-x-2 bg-gold-gradient text-[#0A0A08] px-8 py-3.5 rounded-full text-sm uppercase tracking-widest font-bold font-sans transition-all duration-300 transform hover:scale-105 active:scale-98 shadow-md hover:shadow-[0_0_25px_rgba(212,175,55,0.4)]"
+            className="flex items-center justify-center space-x-2 bg-gold-gradient text-[#0A0A08] px-6 py-2.5 md:px-8 md:py-3.5 rounded-full text-xs md:text-sm uppercase tracking-widest font-bold font-sans transition-all duration-300 transform hover:scale-105 active:scale-98 shadow-md hover:shadow-[0_0_25px_rgba(212,175,55,0.4)]"
           >
             <MessageCircle className="w-4 h-4" />
             <span>Order Now</span>
@@ -188,7 +188,7 @@ export default function Hero() {
 
           <button
             onClick={() => scrollToSection('#location')}
-            className="flex items-center justify-center space-x-2 bg-white/5 hover:bg-white/10 text-[#E6DFD5] border border-white/10 hover:border-white/20 px-8 py-3.5 rounded-full text-sm uppercase tracking-widest font-sans transition-all duration-300 transform hover:scale-105 active:scale-98 cursor-pointer"
+            className="flex items-center justify-center space-x-2 bg-white/5 hover:bg-white/10 text-[#E6DFD5] border border-white/10 hover:border-white/20 px-6 py-2.5 md:px-8 md:py-3.5 rounded-full text-xs md:text-sm uppercase tracking-widest font-sans transition-all duration-300 transform hover:scale-105 active:scale-98 cursor-pointer"
           >
             <span>Book Table</span>
           </button>
