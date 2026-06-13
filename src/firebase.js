@@ -234,12 +234,80 @@ if (isFirebaseConfigured) {
     db = getFirestore(app);
     liveMode = true;
     console.log("🔥 Firebase initialized successfully. Running in Live Production Mode.");
+
+    // Auto-seed database collections if they are empty
+    const seedDatabase = async () => {
+      try {
+        const menuRef = collection(db, 'menu');
+        const menuSnap = await getDocs(menuRef);
+        if (menuSnap.empty) {
+          console.log("Seeding Firestore with default menu items...");
+          for (const item of DEFAULT_MENU_ITEMS) {
+            await setDoc(doc(db, 'menu', item.id), item);
+          }
+        }
+        
+        const ordersRef = collection(db, 'orders');
+        const ordersSnap = await getDocs(ordersRef);
+        if (ordersSnap.empty) {
+          console.log("Seeding Firestore with default mock orders...");
+          const mockOrders = [
+            {
+              items: [
+                { name: "Nizami Chicken Dum Biryani", price: 290, quantity: 2, category: "Signature Biryanis" },
+                { name: "Royal Saffron Lassi", price: 90, quantity: 2, category: "Beverages" }
+              ],
+              totalAmount: 760,
+              timestamp: new Date(Date.now() - 3 * 3600000) // 3 hours ago
+            },
+            {
+              items: [
+                { name: "Zafrani Mutton Dum Biryani", price: 380, quantity: 1, category: "Signature Biryanis" },
+                { name: "Elaneer Payasam", price: 120, quantity: 1, category: "Desserts" }
+              ],
+              totalAmount: 500,
+              timestamp: new Date(Date.now() - 12 * 3600000) // 12 hours ago
+            },
+            {
+              items: [
+                { name: "Paneer Tikka Dum Biryani", price: 260, quantity: 1, category: "Signature Biryanis" },
+                { name: "Mint Lemon Cooler", price: 70, quantity: 1, category: "Beverages" }
+              ],
+              totalAmount: 330,
+              timestamp: new Date(Date.now() - 24 * 3600000) // 1 day ago
+            },
+            {
+              items: [
+                { name: "Royal Chicken Biryani Pack", price: 650, quantity: 1, category: "Family Packs" }
+              ],
+              totalAmount: 650,
+              timestamp: new Date(Date.now() - 36 * 3600000) // 1.5 days ago
+            },
+            {
+              items: [
+                { name: "Nizami Mutton Feast Pack", price: 850, quantity: 1, category: "Family Packs" },
+                { name: "Double Ka Meetha", price: 100, quantity: 2, category: "Desserts" }
+              ],
+              totalAmount: 1050,
+              timestamp: new Date(Date.now() - 48 * 3600000) // 2 days ago
+            }
+          ];
+          for (const order of mockOrders) {
+            await addDoc(ordersRef, order);
+          }
+        }
+      } catch (err) {
+        console.error("Error auto-seeding database:", err);
+      }
+    };
+    seedDatabase();
   } catch (error) {
     console.error("Firebase init failed, falling back to Local Demo Mode:", error);
   }
 } else {
   console.log("ℹ️ No Firebase credentials found. Running in Local Storage Demo Mode.");
 }
+
 
 // -------------------------------------------------------------
 // LOCAL STORAGE MOCK ADAPTER (FALLBACK)
