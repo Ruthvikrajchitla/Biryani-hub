@@ -12,16 +12,22 @@ import {
   Lock, 
   RefreshCw,
   Database,
-  Grid
+  Grid,
+  Check,
+  X,
+  Clock,
+  Filter
 } from 'lucide-react';
-import { getAnalytics, toggleItemAvailability, updateItemPrice, isLiveMode, getMenuItems } from '../firebase';
+import { getAnalytics, toggleItemAvailability, updateItemPrice, isLiveMode, getMenuItems, updateOrderStatus } from '../firebase';
 
 export default function AdminConsole() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
-  const [activeTab, setActiveTab] = useState('overview'); // overview, inventory
+  const [activeTab, setActiveTab] = useState('overview'); // overview, orders, inventory
+  const [timeframe, setTimeframe] = useState('daily'); // daily, weekly
+  const [pipelineFilter, setPipelineFilter] = useState('All'); // All, Pending, Completed, Cancelled
   const [analytics, setAnalytics] = useState({
     orders: [],
     metrics: { totalOrders: 0, totalRevenue: 0, avgOrderValue: 0 },
@@ -30,6 +36,61 @@ export default function AdminConsole() {
   const [menuItems, setMenuItems] = useState([]);
   const [editablePrices, setEditablePrices] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+
+  // Helper to filter completed orders by timeframe
+  const getFilteredData = () => {
+    const completedOrders = analytics.orders.filter(o => o.status === 'Completed' || !o.status);
+    
+    const now = new Date();
+    // Start of today (00:00:00 local time)
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    // 7 days ago (start of that day)
+    const sevenDaysAgo = todayStart - 7 * 24 * 60 * 60 * 1000;
+
+    const filteredOrdersList = completedOrders.filter(order => {
+      const orderTime = new Date(order.timestamp).getTime();
+      if (timeframe === 'daily') {
+        return orderTime >= todayStart;
+      } else {
+        return orderTime >= sevenDaysAgo;
+      }
+    });
+
+    const totalOrders = filteredOrdersList.length;
+    const totalRevenue = filteredOrdersList.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+    const avgOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
+
+    // Calculate dish popularity dynamically based on timeframe
+    const dishSales = {};
+    filteredOrdersList.forEach(order => {
+      if (Array.isArray(order.items)) {
+        order.items.forEach(item => {
+          dishSales[item.name] = (dishSales[item.name] || 0) + (item.quantity || 1);
+        });
+      }
+    });
+
+    const popularity = Object.entries(dishSales)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    return {
+      filteredOrders: filteredOrdersList,
+      metrics: {
+        totalOrders,
+        totalRevenue,
+        avgOrderValue
+      },
+      popularity
+    };
+  };
+
+  const { filteredOrders, metrics, popularity } = getFilteredData();
+
+  const handleUpdateStatus = async (orderId, newStatus) => {
+    await updateOrderStatus(orderId, newStatus);
+  };
 
   // Authenticate manager
   const handleLogin = (e) => {
@@ -227,6 +288,18 @@ export default function AdminConsole() {
               <TrendingUp className="w-4 h-4" />
               <span>Overview & Analytics</span>
             </button>
+
+            <button
+              onClick={() => setActiveTab('orders')}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-sans text-xs tracking-wider uppercase font-semibold transition-all duration-300 ${
+                activeTab === 'orders'
+                  ? 'bg-gold-gradient text-[#0A0A08] shadow-md'
+                  : 'text-[#E6DFD5]/60 hover:text-[#E6DFD5] hover:bg-white/[0.02]'
+              }`}
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>Orders Pipeline</span>
+            </button>
             
             <button
               onClick={() => setActiveTab('inventory')}
@@ -263,6 +336,30 @@ export default function AdminConsole() {
                 <h1 className="text-2xl font-serif text-[#F9F8F6]">Overview & Real-time Metrics</h1>
                 <p className="text-xs text-[#E6DFD5]/50 mt-1">Live transaction telemetry and visitor analytics.</p>
               </div>
+
+              {/* Daily / Weekly Toggle */}
+              <div className="flex bg-white/[0.02] border border-white/5 p-1 rounded-xl self-start sm:self-auto">
+                <button
+                  onClick={() => setTimeframe('daily')}
+                  className={`px-4 py-2 text-[10px] tracking-wider uppercase rounded-lg transition-all duration-300 font-sans cursor-pointer ${
+                    timeframe === 'daily'
+                      ? 'bg-gold-gradient text-[#0A0A08] font-bold shadow-md'
+                      : 'text-[#E6DFD5]/60 hover:text-[#E6DFD5]'
+                  }`}
+                >
+                  Daily
+                </button>
+                <button
+                  onClick={() => setTimeframe('weekly')}
+                  className={`px-4 py-2 text-[10px] tracking-wider uppercase rounded-lg transition-all duration-300 font-sans cursor-pointer ${
+                    timeframe === 'weekly'
+                      ? 'bg-gold-gradient text-[#0A0A08] font-bold shadow-md'
+                      : 'text-[#E6DFD5]/60 hover:text-[#E6DFD5]'
+                  }`}
+                >
+                  Weekly
+                </button>
+              </div>
             </div>
 
             {/* Metrics cards */}
@@ -270,7 +367,7 @@ export default function AdminConsole() {
               <div className="glass-card p-6 rounded-2xl border border-white/5 flex items-center justify-between text-left">
                 <div>
                   <span className="text-[10px] uppercase tracking-widest text-white/40 font-semibold font-sans">Total Orders logged</span>
-                  <h2 className="text-3xl font-serif font-bold text-[#F9F8F6] mt-1.5">{analytics.metrics.totalOrders}</h2>
+                  <h2 className="text-3xl font-serif font-bold text-[#F9F8F6] mt-1.5">{metrics.totalOrders}</h2>
                 </div>
                 <div className="p-3.5 bg-[#D4AF37]/5 border border-[#D4AF37]/20 rounded-2xl text-[#D4AF37]">
                   <ShoppingBag className="w-6 h-6" />
@@ -280,7 +377,7 @@ export default function AdminConsole() {
               <div className="glass-card p-6 rounded-2xl border border-white/5 flex items-center justify-between text-left">
                 <div>
                   <span className="text-[10px] uppercase tracking-widest text-white/40 font-semibold font-sans">Estimated Revenue</span>
-                  <h2 className="text-3xl font-serif font-bold text-[#D4AF37] mt-1.5">₹{analytics.metrics.totalRevenue.toLocaleString()}</h2>
+                  <h2 className="text-3xl font-serif font-bold text-[#D4AF37] mt-1.5">₹{metrics.totalRevenue.toLocaleString()}</h2>
                 </div>
                 <div className="p-3.5 bg-green-500/5 border border-green-500/20 rounded-2xl text-green-500">
                   <DollarSign className="w-6 h-6" />
@@ -290,7 +387,7 @@ export default function AdminConsole() {
               <div className="glass-card p-6 rounded-2xl border border-white/5 flex items-center justify-between text-left">
                 <div>
                   <span className="text-[10px] uppercase tracking-widest text-white/40 font-semibold font-sans">Avg. Order Value (AOV)</span>
-                  <h2 className="text-3xl font-serif font-bold text-[#F9F8F6] mt-1.5">₹{Math.round(analytics.metrics.avgOrderValue)}</h2>
+                  <h2 className="text-3xl font-serif font-bold text-[#F9F8F6] mt-1.5">₹{Math.round(metrics.avgOrderValue)}</h2>
                 </div>
                 <div className="p-3.5 bg-blue-500/5 border border-blue-500/20 rounded-2xl text-blue-500">
                   <TrendingUp className="w-6 h-6" />
@@ -305,9 +402,9 @@ export default function AdminConsole() {
               <div className="lg:col-span-8 glass-card p-6 rounded-2xl border border-white/5 text-left">
                 <h3 className="text-lg font-serif text-[#F9F8F6] mb-6">Recent Sales Frequency</h3>
                 
-                {analytics.orders.length === 0 ? (
+                {filteredOrders.length === 0 ? (
                   <div className="h-56 flex flex-col items-center justify-center text-white/20 font-sans text-xs">
-                    <span>No order telemetry logged yet. Click WhatsApp Order on storefront.</span>
+                    <span>No completed order telemetry logged for this period.</span>
                   </div>
                 ) : (
                   <div className="relative w-full h-56 flex items-end">
@@ -321,16 +418,16 @@ export default function AdminConsole() {
                       {/* Area under line */}
                       <path 
                         d={`M 0 100 
-                          ${analytics.orders.slice(0, 10).reverse().map((o, idx) => 
-                            `L ${idx * 11} ${100 - Math.min((o.totalAmount / 900) * 80, 80)}`
+                          ${filteredOrders.slice(0, 10).reverse().map((o, idx) => 
+                            `L ${idx * (100 / Math.max(Math.min(filteredOrders.length, 10) - 1, 1))} ${100 - Math.min((o.totalAmount / 900) * 80, 80)}`
                           ).join(' ')} 
                           L 100 100 Z`}
                         fill="url(#chartGlow)"
                       />
                       {/* Line */}
                       <path 
-                        d={analytics.orders.slice(0, 10).reverse().map((o, idx) => 
-                          `${idx === 0 ? 'M' : 'L'} ${idx * 11} ${100 - Math.min((o.totalAmount / 900) * 80, 80)}`
+                        d={filteredOrders.slice(0, 10).reverse().map((o, idx) => 
+                          `${idx === 0 ? 'M' : 'L'} ${idx * (100 / Math.max(Math.min(filteredOrders.length, 10) - 1, 1))} ${100 - Math.min((o.totalAmount / 900) * 80, 80)}`
                         ).join(' ')}
                         fill="none" 
                         stroke="#D4AF37" 
@@ -350,11 +447,11 @@ export default function AdminConsole() {
               <div className="lg:col-span-4 glass-card p-6 rounded-2xl border border-white/5 text-left flex flex-col justify-between">
                 <div>
                   <h3 className="text-lg font-serif text-[#F9F8F6] mb-5">Top Sellers</h3>
-                  {analytics.popularity.length === 0 ? (
+                  {popularity.length === 0 ? (
                     <p className="text-xs text-[#E6DFD5]/40 mt-10 text-center font-sans">Popularity data empty.</p>
                   ) : (
                     <div className="space-y-4">
-                      {analytics.popularity.map((dish, i) => (
+                      {popularity.map((dish, i) => (
                         <div key={i} className="flex items-center justify-between">
                           <div className="flex items-center space-x-2.5">
                             <span className="text-xs font-bold font-sans text-[#D4AF37]">{i + 1}</span>
@@ -369,15 +466,47 @@ export default function AdminConsole() {
                   )}
                 </div>
                 <div className="text-[10px] text-white/20 font-sans pt-4 border-t border-white/5 mt-4">
-                  *Popularity calculated from total item logs.
+                  *Popularity calculated from completed orders.
                 </div>
               </div>
             </div>
+          </div>
+        )}
 
-            {/* Recent orders ledger */}
+        {/* Tab content 2: Orders Pipeline */}
+        {activeTab === 'orders' && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-6 text-left">
+              <div>
+                <h1 className="text-2xl font-serif text-[#F9F8F6]">Orders Pipeline & Lifecycle</h1>
+                <p className="text-xs text-[#E6DFD5]/50 mt-1">Manage active customer requests and update transaction status.</p>
+              </div>
+
+              {/* Pipeline Status Filter Selector */}
+              <div className="flex bg-white/[0.02] border border-white/5 p-1 rounded-xl self-start sm:self-auto">
+                {['All', 'Pending', 'Completed', 'Cancelled'].map((status) => (
+                  <button
+                    key={status}
+                    onClick={() => setPipelineFilter(status)}
+                    className={`px-3.5 py-2 text-[10px] tracking-wider uppercase rounded-lg transition-all duration-300 font-sans cursor-pointer ${
+                      pipelineFilter === status
+                        ? 'bg-gold-gradient text-[#0A0A08] font-bold shadow-md'
+                        : 'text-[#E6DFD5]/60 hover:text-[#E6DFD5]'
+                    }`}
+                  >
+                    {status}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Orders ledger */}
             <div className="glass-card rounded-2xl border border-white/5 overflow-hidden text-left">
-              <div className="p-6 border-b border-white/5">
-                <h3 className="text-lg font-serif text-[#F9F8F6]">Recent Order Ledger</h3>
+              <div className="p-6 border-b border-white/5 flex items-center justify-between">
+                <h3 className="text-lg font-serif text-[#F9F8F6]">Orders Activity Log</h3>
+                <span className="text-[10px] text-white/30 uppercase tracking-widest font-semibold font-sans">
+                  Showing: {pipelineFilter}
+                </span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-sans text-xs">
@@ -386,34 +515,75 @@ export default function AdminConsole() {
                       <th className="py-4 px-6">Timestamp</th>
                       <th className="py-4 px-6">Order ID</th>
                       <th className="py-4 px-6">Dishes Ordered</th>
-                      <th className="py-4 px-6 text-right">Amount</th>
+                      <th className="py-4 px-6">Amount</th>
+                      <th className="py-4 px-6">Status</th>
+                      <th className="py-4 px-6 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5 font-light text-[#E6DFD5]/80">
-                    {analytics.orders.length === 0 ? (
+                    {analytics.orders.filter(order => pipelineFilter === 'All' || order.status === pipelineFilter).length === 0 ? (
                       <tr>
-                        <td colSpan="4" className="py-8 text-center text-white/25">No transactional ledger data found.</td>
+                        <td colSpan="6" className="py-12 text-center text-white/20 font-sans">
+                          No orders found matching segment filter.
+                        </td>
                       </tr>
                     ) : (
-                      analytics.orders.slice(0, 15).map((order) => (
-                        <tr key={order.id} className="hover:bg-white/[0.01] transition-colors">
-                          <td className="py-4 px-6 font-normal whitespace-nowrap">
-                            {new Date(order.timestamp).toLocaleString()}
-                          </td>
-                          <td className="py-4 px-6 font-mono text-[10px] tracking-wider text-white/60">
-                            #{order.id.slice(0, 8)}
-                          </td>
-                          <td className="py-4 px-6">
-                            {Array.isArray(order.items) 
-                              ? order.items.map(i => `${i.name} (x${i.quantity})`).join(', ') 
-                              : "Items details missing"
-                            }
-                          </td>
-                          <td className="py-4 px-6 text-right font-semibold text-[#D4AF37] whitespace-nowrap">
-                            ₹{order.totalAmount}
-                          </td>
-                        </tr>
-                      ))
+                      analytics.orders
+                        .filter(order => pipelineFilter === 'All' || order.status === pipelineFilter)
+                        .map((order) => (
+                          <tr key={order.id} className="hover:bg-white/[0.01] transition-colors">
+                            <td className="py-4 px-6 font-normal whitespace-nowrap">
+                              {new Date(order.timestamp).toLocaleString()}
+                            </td>
+                            <td className="py-4 px-6 font-mono text-[10px] tracking-wider text-white/60">
+                              #{order.id.slice(0, 8)}
+                            </td>
+                            <td className="py-4 px-6">
+                              {Array.isArray(order.items) 
+                                ? order.items.map(i => `${i.name} (x${i.quantity})`).join(', ') 
+                                : "Items details missing"
+                              }
+                            </td>
+                            <td className="py-4 px-6 font-semibold text-[#D4AF37] whitespace-nowrap">
+                              ₹{order.totalAmount}
+                            </td>
+                            <td className="py-4 px-6 whitespace-nowrap">
+                              <span className={`text-[9px] uppercase tracking-wider font-semibold px-2.5 py-1 rounded-full border ${
+                                order.status === 'Completed'
+                                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                                  : order.status === 'Cancelled'
+                                  ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                                  : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                              }`}>
+                                {order.status || 'Pending'}
+                              </span>
+                            </td>
+                            <td className="py-4 px-6 text-right whitespace-nowrap">
+                              {(order.status === 'Pending' || !order.status) ? (
+                                <div className="flex items-center justify-end space-x-2">
+                                  <button
+                                    onClick={() => handleUpdateStatus(order.id, 'Completed')}
+                                    className="flex items-center space-x-1 px-3 py-1.5 bg-emerald-500/10 hover:bg-[#D4AF37] border border-emerald-500/20 hover:border-[#D4AF37] text-emerald-400 hover:text-[#0A0A08] text-[9px] uppercase tracking-wider font-bold rounded-lg transition-all duration-300 cursor-pointer"
+                                    title="Confirm Completed Order"
+                                  >
+                                    <Check className="w-3 h-3" />
+                                    <span>Complete</span>
+                                  </button>
+                                  <button
+                                    onClick={() => handleUpdateStatus(order.id, 'Cancelled')}
+                                    className="flex items-center space-x-1 px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500 border border-rose-500/20 hover:border-rose-500 text-rose-400 hover:text-[#0A0A08] text-[9px] uppercase tracking-wider font-bold rounded-lg transition-all duration-300 cursor-pointer"
+                                    title="Cancel Order"
+                                  >
+                                    <X className="w-3 h-3" />
+                                    <span>Cancel</span>
+                                  </button>
+                                </div>
+                              ) : (
+                                <span className="text-[10px] text-white/20 italic font-sans pr-2">Record Locked</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
                     )}
                   </tbody>
                 </table>

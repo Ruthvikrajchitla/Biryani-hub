@@ -258,6 +258,7 @@ if (isFirebaseConfigured) {
                 { name: "Royal Saffron Lassi", price: 90, quantity: 2, category: "Beverages" }
               ],
               totalAmount: 760,
+              status: "Completed",
               timestamp: new Date(Date.now() - 3 * 3600000) // 3 hours ago
             },
             {
@@ -266,6 +267,7 @@ if (isFirebaseConfigured) {
                 { name: "Elaneer Payasam", price: 120, quantity: 1, category: "Desserts" }
               ],
               totalAmount: 500,
+              status: "Completed",
               timestamp: new Date(Date.now() - 12 * 3600000) // 12 hours ago
             },
             {
@@ -274,6 +276,7 @@ if (isFirebaseConfigured) {
                 { name: "Mint Lemon Cooler", price: 70, quantity: 1, category: "Beverages" }
               ],
               totalAmount: 330,
+              status: "Completed",
               timestamp: new Date(Date.now() - 24 * 3600000) // 1 day ago
             },
             {
@@ -281,6 +284,7 @@ if (isFirebaseConfigured) {
                 { name: "Royal Chicken Biryani Pack", price: 650, quantity: 1, category: "Family Packs" }
               ],
               totalAmount: 650,
+              status: "Completed",
               timestamp: new Date(Date.now() - 36 * 3600000) // 1.5 days ago
             },
             {
@@ -289,6 +293,7 @@ if (isFirebaseConfigured) {
                 { name: "Double Ka Meetha", price: 100, quantity: 2, category: "Desserts" }
               ],
               totalAmount: 1050,
+              status: "Completed",
               timestamp: new Date(Date.now() - 48 * 3600000) // 2 days ago
             }
           ];
@@ -424,6 +429,7 @@ export const logOrder = async (items, totalAmount) => {
       category: item.category
     })),
     totalAmount: parseFloat(totalAmount),
+    status: 'Pending',
     timestamp: liveMode ? serverTimestamp() : new Date().toISOString()
   };
 
@@ -444,6 +450,26 @@ export const logOrder = async (items, totalAmount) => {
 };
 
 /**
+ * Updates the status of an order (e.g. Pending, Completed, Cancelled)
+ */
+export const updateOrderStatus = async (orderId, newStatus) => {
+  if (liveMode) {
+    try {
+      const orderRef = doc(db, 'orders', orderId);
+      await updateDoc(orderRef, { status: newStatus });
+      console.log(`Order ${orderId} status updated to ${newStatus} in Firestore.`);
+    } catch (e) {
+      console.error("Error updating order status in Firestore:", e);
+    }
+  } else {
+    const orders = getLocalOrders();
+    const updated = orders.map(order => order.id === orderId ? { ...order, status: newStatus } : order);
+    saveLocalOrders(updated);
+    console.log(`Order ${orderId} status updated to ${newStatus} in LocalStorage.`);
+  }
+};
+
+/**
  * Subscribes to analytical stats & order histories
  */
 export const getAnalytics = (callback) => {
@@ -459,14 +485,15 @@ export const getAnalytics = (callback) => {
         };
       });
 
-      // Calculate aggregates
-      const totalOrders = orders.length;
-      const totalRevenue = orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+      // Calculate aggregates (only completed orders count for business metrics)
+      const completedOrders = orders.filter(o => o.status === 'Completed' || !o.status);
+      const totalOrders = completedOrders.length;
+      const totalRevenue = completedOrders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
       const avgOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
 
       // Extract dish popularity counts
       const dishSales = {};
-      orders.forEach(order => {
+      completedOrders.forEach(order => {
         if (Array.isArray(order.items)) {
           order.items.forEach(item => {
             dishSales[item.name] = (dishSales[item.name] || 0) + (item.quantity || 1);
@@ -490,12 +517,13 @@ export const getAnalytics = (callback) => {
   } else {
     const handleUpdate = () => {
       const orders = getLocalOrders();
-      const totalOrders = orders.length;
-      const totalRevenue = orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+      const completedOrders = orders.filter(o => o.status === 'Completed' || !o.status);
+      const totalOrders = completedOrders.length;
+      const totalRevenue = completedOrders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
       const avgOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
 
       const dishSales = {};
-      orders.forEach(order => {
+      completedOrders.forEach(order => {
         if (Array.isArray(order.items)) {
           order.items.forEach(item => {
             dishSales[item.name] = (dishSales[item.name] || 0) + (item.quantity || 1);
